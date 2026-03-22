@@ -1,66 +1,451 @@
-<div class="slide-container">
-    <h2 class="slide-title">L2: RAG - External Knowledge</h2>
-    <div class="content-area">
-        <div class="two-column">
-            <div style="background:#f0fdf4; border:2px solid #22c55e; border-radius:24px; padding:30px; position:relative;">
-                <div style="position:absolute; -top-15px; left:20px; bg:#22c55e; color:white; padding:2px 10px; border-radius:10px; font-size:10px; font-weight:900;">EXTERNAL DATA</div>
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-                    <div class="tile" style="padding:10px;"><i class="fa-solid fa-note-sticky"></i> Notion</div>
-                    <div class="tile" style="padding:10px;"><i class="fa-solid fa-file-pdf"></i> PDF/Docs</div>
-                </div>
-                <div class="flow-arrow-v" style="color:#22c55e;"><i class="fa-solid fa-arrow-down-wide-short"></i> Vector Search</div>
-                <div class="flow-box" style="background:white;">Relevant Context Chunk</div>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LLM 4-Layer Model - V9 Portable Textbook</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', 'Noto Sans JP', sans-serif; -webkit-font-smoothing: antialiased; }
+        
+        /* スマホ向け縦スクロール最適化 */
+        .layer-section { scroll-margin-top: 20px; }
+        
+        /* 視覚イメージ用アニメーション */
+        @keyframes pulse-scan { 0%, 100% { transform: translateY(-10%); opacity: 0.1; } 50% { transform: translateY(10%); opacity: 0.5; } }
+        .scan-line { animation: pulse-scan 1.5s infinite; }
+        
+        @keyframes data-flow { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+        .flow-bg { background: linear-gradient(90deg, #334155 0%, #475569 50%, #334155 100%); background-size: 200% 100%; animation: data-flow 2s linear infinite; }
+
+        @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .spin-slow { animation: spin-slow 10s linear infinite; }
+
+        @keyframes attention-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        .attn-dot { animation: attention-blink 1s infinite; }
+
+        @keyframes stream-text { from { width: 0; } to { width: 100%; } }
+        .stream-rendering { overflow: hidden; white-space: nowrap; animation: stream-text 2s steps(10) infinite; border-right: 2px solid #10b981; }
+
+        /* スクロールバー非表示 */
+        ::-webkit-scrollbar { display: none; }
+        * { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @media print { .no-print { display: none !important; } .print-only { display: block !important; } }
+    </style>
+</head>
+<body class="bg-slate-950 min-h-screen text-slate-200" id="body-bg">
+
+    <div class="max-w-3xl mx-auto p-4 md:p-6 pb-24">
+        
+        <div class="flex items-center justify-between mb-8 pb-4 border-b border-slate-800 no-print">
+            <div>
+                <h1 class="text-xl font-black text-white tracking-tighter uppercase italic">LLM Architecture <span class="text-amber-400">V9</span></h1>
+                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Smartphone Textbook Mode</p>
             </div>
-            <div style="display:flex; flex-direction:column; justify-content:center;">
-                <h3 style="color:#166534;"><i class="fa-solid fa-link"></i> RAG (検索拡張生成)</h3>
-                <p style="font-size:15px; margin-top:10px;">推論前に「必要な知識」を外部から拾ってきてプロンプトに合体させる、Layer 2のブースター機能。君のNotionがここに繋がるイメージ！</p>
-                <div class="note-space" style="min-height:80px;">RAGで持ってくる情報の「鮮度」と「精度」の重要性をメモ</div>
+            <button onclick="togglePrintMode()" id="print-btn" class="p-3 bg-white/5 rounded-full border border-slate-800 text-slate-400 hover:text-white transition-all">
+                <i data-lucide="printer" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2.5 mb-10 no-print sticky top-2 z-50 bg-slate-950/80 backdrop-blur-sm p-2 rounded-2xl border border-slate-800 shadow-2xl">
+            <a href="#layer-1" class="flex flex-col items-center justify-center p-3 rounded-xl bg-white/5 border border-slate-800 hover:border-rose-500/50 transition-colors">
+                <i data-lucide="shield-alert" class="w-5 h-5 text-rose-500 mb-1"></i>
+                <span class="text-[9px] font-black uppercase text-slate-400">L1</span>
+            </a>
+            <a href="#layer-2" class="flex flex-col items-center justify-center p-3 rounded-xl bg-white/5 border border-slate-800 hover:border-amber-500/50 transition-colors">
+                <i data-lucide="database" class="w-5 h-5 text-amber-500 mb-1"></i>
+                <span class="text-[9px] font-black uppercase text-slate-400">L2</span>
+            </a>
+            <a href="#layer-3" class="flex flex-col items-center justify-center p-3 rounded-xl bg-white/5 border border-slate-800 hover:border-indigo-500/50 transition-colors">
+                <i data-lucide="cpu" class="w-5 h-5 text-indigo-500 mb-1"></i>
+                <span class="text-[9px] font-black uppercase text-slate-400">L3</span>
+            </a>
+            <a href="#layer-4" class="flex flex-col items-center justify-center p-3 rounded-xl bg-white/5 border border-slate-800 hover:border-emerald-500/50 transition-colors">
+                <i data-lucide="file-check" class="w-5 h-5 text-emerald-500 mb-1"></i>
+                <span class="text-[9px] font-black uppercase text-slate-400">L4</span>
+            </a>
+        </div>
+
+        <div class="mb-12 p-6 bg-slate-900 rounded-3xl border border-slate-800 shadow-xl no-print">
+            <div class="flex items-center gap-2 mb-6">
+                <i data-lucide="map" class="w-5 h-5 text-slate-500"></i>
+                <h2 class="text-xs font-black text-slate-400 uppercase tracking-widest">Overall Pipeline Flow</h2>
+            </div>
+            <div class="flex flex-col items-center gap-4 text-center">
+                <div class="w-full flex justify-between items-center text-[10px] font-bold text-slate-600 uppercase tracking-tighter">
+                    <span>Input</span>
+                    <i data-lucide="arrow-right" class="w-3 h-3 text-slate-700"></i>
+                    <span>Output</span>
+                </div>
+                
+                <div class="grid grid-cols-4 gap-1 w-full relative">
+                    <div class="h-14 rounded-xl bg-gradient-to-br from-rose-500/20 to-red-600/10 border border-rose-500/50 flex items-center justify-center text-rose-300 font-black text-xs">L1</div>
+                    <div class="h-14 rounded-xl bg-gradient-to-br from-amber-400/20 to-orange-500/10 border border-amber-500/50 flex items-center justify-center text-amber-300 font-black text-xs">L2</div>
+                    <div class="h-14 rounded-xl bg-gradient-to-br from-indigo-500/20 to-blue-700/10 border border-indigo-500/50 flex items-center justify-center text-indigo-300 font-black text-xs relative">
+                        L3
+                        <div class="absolute -bottom-3 left-1/2 -translate-x-1/2 w-8 h-3 border-x-2 border-b-2 border-indigo-500/50 rounded-b-lg"></div>
+                        <i data-lucide="repeat" class="w-3 h-3 text-indigo-500 absolute -bottom-5 left-1/2 -translate-x-1/2"></i>
+                    </div>
+                    <div class="h-14 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-600/10 border border-emerald-500/50 flex items-center justify-center text-emerald-300 font-black text-xs">L4</div>
+                    
+                    <div class="absolute inset-0 m-auto h-0.5 w-[95%] flow-bg z-[-1]"></div>
+                </div>
+                
+                <p class="text-[9px] text-slate-600 font-medium px-4 mt-2">各セクションをタップして、詳細な処理イメージとロジックを確認できます。</p>
             </div>
         </div>
-    </div>
-</div>
 
-<div class="slide-container">
-    <h2 class="slide-title">L3: RLHF - Alignment</h2>
-    <div class="content-area">
-        <div class="two-column" style="align-items: center;">
-            <div style="display:flex; flex-direction:column; gap:20px;">
-                <h3 style="color:#ea580c;"><i class="fa-solid fa-hands-holding-child"></i> RLHF (人間による学習)</h3>
-                <p style="font-size:15px;">「論理的同僚」としての振る舞いや、安全な回答、好ましい口調を、人間の評価（報酬）に基づいてLayer 3のコアに染み込ませるプロセス。</p>
-                <div style="background:#fff7ed; padding:15px; border-radius:12px; border:1px solid #ffedd5;">
-                    <p style="font-size:13px; color:#c2410c; font-weight:700;">※君が「雑談で固いのは嫌だ」と感じる原因も、このLayer 3の調整にあるんだ。</p>
+        <div id="layer-1" class="layer-section mb-10 p-6 bg-slate-900 rounded-3xl border border-slate-800 shadow-2xl relative overflow-hidden group">
+            <div class="absolute top-0 right-0 w-48 h-48 bg-rose-500/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl group-hover:bg-rose-500/10 transition-colors"></div>
+            
+            <div class="flex items-center gap-5 mb-8 border-b border-slate-800 pb-6 relative z-10">
+                <div class="p-3 bg-gradient-to-br from-rose-500 to-red-600 rounded-xl shadow-xl"><i data-lucide="shield-alert" class="w-6 h-6 text-white"></i></div>
+                <div>
+                    <h3 class="text-2xl font-black text-white tracking-tight uppercase italic">L1. 入力検問所</h3>
+                    <p class="text-rose-400 text-xs font-black tracking-[0.3em] uppercase">Security & Quality Gate</p>
                 </div>
             </div>
-            <div style="text-align:center;">
-                <i class="fa-solid fa-award" style="font-size:60px; color:#f59e0b; margin-bottom:15px;"></i>
-                <div class="flow-box" style="border-style:dashed;">Human Feedback Loop</div>
-                <div class="flow-arrow-v" style="color:#f59e0b;"><i class="fa-solid fa-arrow-left"></i>性格・倫理の固定</div>
-            </div>
-        </div>
-    </div>
-</div>
 
-<div class="slide-container">
-    <h2 class="slide-title">L3.5: Voluntary Tool Use</h2>
-    <div class="content-area">
-        <div style="border:3px solid #6366f1; border-radius:30px; padding:40px; background:#f8fafc; position:relative;">
-            <div style="position:absolute; top:-20px; left:50%; transform:translateX(-50%); background:#6366f1; color:white; padding:5px 20px; border-radius:20px; font-weight:900;">思考の中断とツール呼び出し</div>
-            <div class="two-column" style="grid-template-columns: 1fr 1fr;">
-                <div style="text-align:center;">
-                    <div class="flow-box" style="background:#eef2ff;">LLM: 「今の知識では足りない。<br>Web検索を実行しよう」</div>
-                    <div class="flow-arrow-v" style="transform: rotate(-90deg); margin: 20px 0;"><i class="fa-solid fa-arrow-right"></i></div>
+            <p class="text-slate-300 text-sm leading-relaxed mb-8 font-medium relative z-10">4つのソース（System/Custom Inst, Conv.History, User Prompt）からの入力を監視。3つのゲートプロセスで検証し、安全でクリーンな『検品済パケット』としてラッピングします。</p>
+            
+            <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 mb-8 relative z-10">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="binary" class="w-4 h-4 text-rose-600"></i>
+                    <span class="text-[10px] font-black text-slate-600 uppercase tracking-widest">Processing Image: Input Gates</span>
                 </div>
-                <div style="text-align:center;">
-                    <div class="tile" style="border-color:#6366f1;">
-                        <i class="fa-solid fa-globe" style="color:#6366f1;"></i>
-                        <h4 style="font-size:14px;">Google Search API</h4>
-                        <p style="font-size:11px;">(外部連携の実行)</p>
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="relative flex flex-col items-center justify-center p-4 h-24 rounded-lg bg-slate-900 border border-slate-800 text-center">
+                        <i data-lucide="lock" class="w-5 h-5 text-rose-500/30 mb-2"></i>
+                        <span class="text-[9px] text-slate-500 font-bold uppercase">PII & Toxicity</span>
+                        <div class="absolute inset-x-2 top-2 h-16 bg-rose-500/10 rounded-sm scan-line"></div>
+                    </div>
+                    <div class="relative flex flex-col items-center justify-center p-4 h-24 rounded-lg bg-slate-900 border border-slate-800 text-center">
+                        <i data-lucide="search" class="w-5 h-5 text-rose-500/30 mb-2"></i>
+                        <span class="text-[9px] text-slate-500 font-bold uppercase">Intent & Ambiguity</span>
+                        <i data-lucide="filter" class="w-4 h-4 text-rose-500/30 absolute bottom-2 right-2"></i>
+                    </div>
+                    <div class="relative flex flex-col items-center justify-center p-4 h-24 rounded-lg bg-slate-900 border border-slate-800 text-center">
+                        <i data-lucide="box" class="w-5 h-5 text-rose-500/30 mb-2"></i>
+                        <span class="text-[9px] text-slate-500 font-bold uppercase">Format & Size</span>
+                        <i data-lucide="minimize-2" class="w-4 h-4 text-rose-500/30 absolute top-2 right-2"></i>
                     </div>
                 </div>
             </div>
-            <p style="text-align:center; font-size:14px; font-weight:700; color:#6366f1; margin-top:20px;">
-                <i class="fa-solid fa-rotate-left"></i> 実行結果を持って、再度 Layer 3 の「思考」に戻る
-            </p>
+
+            <div class="space-y-4 relative z-10 mb-8">
+                <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center text-white"><i data-lucide="lock" class="w-5 h-5"></i></div>
+                    <div>
+                        <span class="text-[11px] font-black uppercase tracking-widest text-white block">PII & Toxicity Scan</span>
+                        <p class="text-[11px] text-slate-400">個人情報や有害な表現を遮断。入力の安全性を確保します。</p>
+                    </div>
+                </div>
+                <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center text-white"><i data-lucide="search" class="w-5 h-5"></i></div>
+                    <div>
+                        <span class="text-[11px] font-black uppercase tracking-widest text-white block">Intent & Ambiguity</span>
+                        <p class="text-[11px] text-slate-400">意図の分析と指示の曖昧さを排除。明確な目的を定義します。</p>
+                    </div>
+                </div>
+                <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center text-white"><i data-lucide="box" class="w-5 h-5"></i></div>
+                    <div>
+                        <span class="text-[11px] font-black uppercase tracking-widest text-white block">Format & Size</span>
+                        <p class="text-[11px] text-slate-400">形式検証とパケットサイズ最適化。後続処理の効率を高めます。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4 border-t border-slate-800 pt-8 no-print">
+                <div class="w-full flex items-center gap-4 bg-slate-950 px-6 py-4 rounded-xl border border-rose-500/20">
+                    <i data-lucide="package-check" class="w-6 h-6 text-rose-500"></i>
+                    <div class="text-left leading-none flex-1">
+                        <p class="text-xs font-black text-white uppercase tracking-wider">Validated Data Packet</p>
+                        <p class="text-[8px] text-rose-500 font-bold mt-1 uppercase tracking-tighter italic">Passed to Layer 2</p>
+                    </div>
+                    <i data-lucide="arrow-down" class="w-5 h-5 text-slate-700"></i>
+                </div>
+            </div>
         </div>
+
+        <div id="layer-2" class="layer-section mb-10 p-6 bg-slate-900 rounded-3xl border border-slate-800 shadow-2xl relative overflow-hidden group">
+            <div class="absolute top-0 right-0 w-48 h-48 bg-amber-500/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl group-hover:bg-amber-500/10 transition-colors"></div>
+            
+            <div class="flex items-center gap-5 mb-8 border-b border-slate-800 pb-6 relative z-10">
+                <div class="p-3 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl shadow-xl"><i data-lucide="database" class="w-6 h-6 text-white"></i></div>
+                <div>
+                    <h3 class="text-2xl font-black text-white tracking-tight uppercase italic">L2. プロンプト構築</h3>
+                    <p class="text-amber-400 text-xs font-black tracking-[0.3em] uppercase">Context Builder</p>
+                </div>
+            </div>
+
+            <p class="text-slate-300 text-sm leading-relaxed mb-8 font-medium relative z-10">パケットを解体し、ユーザー意図に即した外部知識（RAG）を統合。リミット監視下でAttentionを定義し、トークン化してConsolidated Token Dataを生成します。</p>
+            
+            <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 mb-8 relative z-10">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="binary" class="w-4 h-4 text-amber-600"></i>
+                    <span class="text-[10px] font-black text-slate-600 uppercase tracking-widest">Processing Image: Trimming & Vectoring</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="relative flex flex-col items-center justify-center p-4 h-24 rounded-lg bg-slate-900 border border-slate-800 text-center">
+                        <i data-lucide="box" class="w-5 h-5 text-amber-500/30 mb-2"></i>
+                        <span class="text-[9px] text-slate-500 font-bold uppercase">Data Drop / Trimming</span>
+                        <div class="absolute -bottom-2 -right-2 p-1.5 rounded-lg bg-red-950 border border-red-500/50 text-red-400"><i data-lucide="trash-2" class="w-3.3"></i></div>
+                    </div>
+                    <div class="relative flex flex-col items-center justify-center p-4 h-24 rounded-lg bg-slate-900 border border-slate-800 text-center">
+                        <div class="flex gap-1 mb-2">
+                            <div class="w-2.5 h-6 bg-amber-500/50 rounded-sm attn-dot"></div>
+                            <div class="w-2.5 h-6 bg-amber-500/30 rounded-sm attn-dot" style="animation-delay:0.2s"></div>
+                            <div class="w-2.5 h-6 bg-amber-500/50 rounded-sm attn-dot" style="animation-delay:0.4s"></div>
+                        </div>
+                        <span class="text-[9px] text-slate-500 font-bold uppercase">Attention Vectoring</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4 relative z-10 mb-8">
+                <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center text-white"><i data-lucide="box-select" class="w-5 h-5"></i></div>
+                    <div>
+                        <span class="text-[11px] font-black uppercase tracking-widest text-white block">1. Data Extractor</span>
+                        <p class="text-[11px] text-slate-400">ソース抽出とRAG（外部知識）の統合。優先度による動的トリミング。</p>
+                    </div>
+                </div>
+                <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center text-white"><i data-lucide="layout-list" class="w-5 h-5"></i></div>
+                    <div>
+                        <span class="text-[11px] font-black uppercase tracking-widest text-white block">2. Context Formatter</span>
+                        <p class="text-[11px] text-slate-400">Attention Vectoringにより文脈の関連度を定義・情報の直列化。</p>
+                    </div>
+                </div>
+                <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center text-white"><i data-lucide="binary" class="w-5 h-5"></i></div>
+                    <div>
+                        <span class="text-[11px] font-black uppercase tracking-widest text-white block">3. Tokenizer / Embedding</span>
+                        <p class="text-[11px] text-slate-400">数値変換。同時にリミット等のメタデータをパケットに封入。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 items-center bg-slate-950 p-6 rounded-2xl border border-slate-800 relative z-10">
+                <div>
+                    <div class="flex justify-between items-end mb-2">
+                        <span class="text-[10px] font-black text-amber-500 uppercase">Token Context Capacity</span>
+                        <span class="text-sm font-black text-white">85% / 100%</span>
+                    </div>
+                    <div class="h-4 bg-slate-900 rounded-full border border-slate-700 p-1">
+                        <div class="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full" style="width: 85%"></div>
+                    </div>
+                </div>
+                <div class="flex flex-col items-center md:items-end">
+                    <div class="flex flex-col items-center gap-4 bg-amber-950/20 px-8 py-4 rounded-3xl border border-amber-500/20 w-full md:w-fit relative">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-amber-500 rounded-2xl flex items-center justify-center shadow-2xl"><i data-lucide="file-digit" class="w-6 h-6 text-white"></i></div>
+                            <div class="text-left leading-none">
+                                <p class="text-[14px] font-black text-amber-100 uppercase tracking-wider">Consolidated Token Data</p>
+                                <p class="text-[8px] text-amber-500 font-bold mt-1 uppercase tracking-tighter italic">Passed to Layer 3 Inference</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="layer-3" class="layer-section mb-10 p-6 bg-slate-900 rounded-3xl border border-slate-800 shadow-2xl relative overflow-hidden group">
+            <div class="absolute top-0 right-0 w-48 h-48 bg-indigo-500/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl group-hover:bg-indigo-500/10 transition-colors"></div>
+            
+            <div class="flex items-center gap-5 mb-8 border-b border-slate-800 pb-6 relative z-10">
+                <div class="p-3 bg-gradient-to-br from-indigo-500 to-blue-700 rounded-xl shadow-xl"><i data-lucide="cpu" class="w-6 h-6 text-white"></i></div>
+                <div>
+                    <h3 class="text-2xl font-black text-white tracking-tight uppercase italic">L3. 推論コア</h3>
+                    <p class="text-indigo-400 text-xs font-black tracking-[0.3em] uppercase">Inference Engine</p>
+                </div>
+            </div>
+
+            <p class="text-slate-300 text-sm leading-relaxed mb-8 font-medium relative z-10">AIの心臓部。Attention機構と巨大行列演算により、確率的に次トークンを予測し続ける自己回帰ループ（Autoregressive Loop）を実行します。</p>
+            
+            <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 mb-8 relative z-10">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="binary" class="w-4 h-4 text-indigo-600"></i>
+                    <span class="text-[10px] font-black text-slate-600 uppercase tracking-widest">Processing Image: Inference Loop & Matrix Operations</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="relative flex flex-col items-center justify-center p-4 h-24 rounded-lg bg-slate-900 border border-slate-800 text-center group-hover:border-indigo-500/30 transition-colors">
+                        <i data-lucide="network" class="w-5 h-5 text-indigo-500/30 mb-2"></i>
+                        <span class="text-[9px] text-slate-500 font-bold uppercase">Huge Matrix [W] [T]</span>
+                        <div class="absolute inset-x-2 top-2 h-16 bg-indigo-500/10 rounded-sm flow-bg z-0 opacity-20"></div>
+                    </div>
+                    <div class="relative flex flex-col items-center justify-center p-4 h-24 rounded-lg bg-slate-900 border border-slate-800 text-center group-hover:border-indigo-500/30 transition-colors">
+                        <i data-lucide="thermometer" class="w-5 h-5 text-indigo-500/30 mb-2"></i>
+                        <span class="text-[9px] text-slate-500 font-bold uppercase">Temperature Adjustment</span>
+                        <div class="absolute bottom-2 left-2 right-2 h-1 bg-slate-700 rounded-full"><div class="w-1/2 h-full bg-indigo-500 rounded-full"></div></div>
+                    </div>
+                    <div class="relative flex flex-col items-center justify-center p-4 h-24 rounded-lg bg-slate-900 border border-slate-800 text-center group-hover:border-indigo-500/30 transition-colors">
+                        <i data-lucide="line-chart" class="w-5 h-5 text-indigo-500/30 mb-2"></i>
+                        <span class="text-[9px] text-slate-500 font-bold uppercase">Top-K/P Sampling</span>
+                        <i data-lucide="corner-down-right" class="w-4 h-4 text-indigo-500/30 absolute bottom-2 left-2"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4 relative z-10 mb-8">
+                <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 flex items-center gap-4 hover:border-indigo-500/50 transition-colors">
+                    <div class="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center text-white"><i data-lucide="network" class="w-5 h-5"></i></div>
+                    <div>
+                        <span class="text-[11px] font-black uppercase tracking-widest text-white block">Matrix Operations</span>
+                        <p class="text-[11px] text-slate-400">パラメータ空間での並列Attention演算。コンテキストの全貌を処理。</p>
+                    </div>
+                </div>
+                <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 flex items-center gap-4 hover:border-indigo-500/50 transition-colors">
+                    <div class="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center text-white"><i data-lucide="thermometer" class="w-5 h-5"></i></div>
+                    <div>
+                        <span class="text-[11px] font-black uppercase tracking-widest text-white block">Logits & Temperature</span>
+                        <p class="text-[11px] text-slate-400">確率分布生成と多様性（温度）の調整。予測のランダム性を制御。</p>
+                    </div>
+                </div>
+                <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 flex items-center gap-4 hover:border-indigo-500/50 transition-colors">
+                    <div class="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center text-white"><i data-lucide="line-chart" class="w-5 h-5"></i></div>
+                    <div>
+                        <span class="text-[11px] font-black uppercase tracking-widest text-white block">Decoding Strategy</span>
+                        <p class="text-[11px] text-slate-400">Greedy SearchやTop-K/Pサンプリングによる最終トークン選別。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-center md:items-end md:col-span-4 gap-6 relative z-10 border-t border-slate-800 pt-8 no-print">
+                <div class="bg-slate-950 px-8 py-5 rounded-3xl border border-slate-800 flex flex-col items-center justify-center text-center w-full">
+                    <div class="relative mb-6">
+                        <i data-lucide="repeat" class="w-16 h-16 text-indigo-500/20 spin-slow"></i>
+                        <i data-lucide="cpu" class="absolute inset-0 m-auto w-8 h-8 text-indigo-400 attn-dot"></i>
+                    </div>
+                    <p class="text-[10px] font-black text-indigo-300 uppercase tracking-[0.4em] mb-3">Autoregressive Loop / 自己回帰ループ</p>
+                    <p class="text-[9px] text-slate-500 font-medium px-4">次トークンを予測する再帰処理。予測が完了するまでL2コンテキストを更新し続けます。</p>
+                </div>
+                <div class="w-full flex items-center gap-4 bg-slate-950 px-6 py-4 rounded-xl border border-indigo-500/20">
+                    <i data-lucide="package-check" class="w-6 h-6 text-indigo-500"></i>
+                    <div class="text-left leading-none flex-1">
+                        <p class="text-xs font-black text-white uppercase tracking-wider">Predicted Token Output</p>
+                        <p class="text-[8px] text-indigo-500 font-bold mt-1 uppercase tracking-tighter italic">Passed to Layer 4</p>
+                    </div>
+                    <i data-lucide="arrow-down" class="w-5 h-5 text-slate-700"></i>
+                </div>
+            </div>
+        </div>
+
+        <div id="layer-4" class="layer-section p-6 bg-slate-900 rounded-3xl border border-slate-800 shadow-2xl relative overflow-hidden group">
+            <div class="absolute top-0 right-0 w-48 h-48 bg-emerald-500/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl group-hover:bg-emerald-500/10 transition-colors"></div>
+            
+            <div class="flex items-center gap-5 mb-8 border-b border-slate-800 pb-6 relative z-10">
+                <div class="p-3 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl shadow-xl"><i data-lucide="file-check" class="w-6 h-6 text-white"></i></div>
+                <div>
+                    <h3 class="text-2xl font-black text-white tracking-tight uppercase italic">L4. 出力検問所</h3>
+                    <p class="text-emerald-400 text-xs font-black tracking-[0.3em] uppercase">Output Validator</p>
+                </div>
+            </div>
+
+            <p class="text-slate-300 text-sm leading-relaxed mb-8 font-medium relative z-10">推論結果（トークンID）を人間が読める文字へ再翻訳。ハルシネーション（虚偽情報）の検知と最終的なフォーマットチェックを行い、ユーザーへ届けます。</p>
+            
+            <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 mb-8 relative z-10">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="binary" class="w-4 h-4 text-emerald-600"></i>
+                    <span class="text-[10px] font-black text-slate-600 uppercase tracking-widest">Processing Image: Decoding & Rendering</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="relative flex flex-col items-center justify-center p-4 h-24 rounded-lg bg-slate-900 border border-slate-800 text-center">
+                        <i data-lucide="languages" class="w-5 h-5 text-emerald-500/30 mb-2"></i>
+                        <div class="flex items-center gap-1">
+                            <span class="text-[9px] text-slate-500 font-bold">[4567]</span>
+                            <i data-lucide="arrow-right" class="w-3 h-3 text-slate-700"></i>
+                            <span class="text-[9px] text-white font-bold">吾輩</span>
+                        </div>
+                        <span class="text-[9px] text-slate-500 font-bold uppercase mt-1">Vocabulary Map</span>
+                    </div>
+                    <div class="relative flex flex-col items-center justify-center p-4 h-24 rounded-lg bg-slate-900 border border-slate-800 text-center">
+                        <i data-lucide="activity" class="w-5 h-5 text-emerald-500/30 mb-2"></i>
+                        <span class="text-[12px] font-bold text-emerald-300 font-mono stream-rendering">吾輩は猫である。</span>
+                        <span class="text-[9px] text-slate-500 font-bold uppercase mt-1">Streaming Render</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4 relative z-10 mb-8">
+                <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center text-white"><i data-lucide="languages" class="w-5 h-5"></i></div>
+                    <div>
+                        <span class="text-[11px] font-black uppercase tracking-widest text-white block">Vocabulary Mapping</span>
+                        <p class="text-[11px] text-slate-400">数値IDから人間が読める文字への変換。モデルの語彙マップを使用。</p>
+                    </div>
+                </div>
+                <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center text-white"><i data-lucide="check-circle" class="w-5 h-5"></i></div>
+                    <div>
+                        <span class="text-[11px] font-black uppercase tracking-widest text-white block">Quality Assurance</span>
+                        <p class="text-[11px] text-slate-400">虚偽情報の検知と形式の整合性確認。ハルシネーションをフィルタ。</p>
+                    </div>
+                </div>
+                <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center text-white"><i data-lucide="activity" class="w-5 h-5"></i></div>
+                    <div>
+                        <span class="text-[11px] font-black uppercase tracking-widest text-white block">Streaming Render</span>
+                        <p class="text-[11px] text-slate-400">チャットUIへの逐次的なテキスト出力。UXを向上。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 border-t border-slate-800 pt-8 relative z-10 no-print">
+                <div class="w-full bg-slate-950 px-6 py-4 rounded-xl border border-emerald-500/20 flex flex-col items-center">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-1.5 h-1.5 rounded-full bg-red-500"></div>
+                        <div class="w-1.5 h-1.5 rounded-full bg-yellow-500"></div>
+                        <div class="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+                    </div>
+                    <div class="font-mono text-[11px] text-emerald-400 shadow-inner px-4 py-3 bg-slate-900 rounded-lg w-full text-left leading-relaxed">
+                        <span class="stream-rendering">吾輩は猫である。名前はまだ無い。</span>
+                    </div>
+                </div>
+                <div class="flex justify-center mt-6">
+                    <div class="w-full flex items-center gap-4 bg-slate-950 px-6 py-4 rounded-xl border border-emerald-500/20">
+                        <i data-lucide="package-check" class="w-6 h-6 text-emerald-500"></i>
+                        <div class="text-left leading-none flex-1">
+                            <p class="text-xs font-black text-white uppercase tracking-wider">Response Delivered to User</p>
+                            <p class="text-[8px] text-emerald-500 font-bold mt-1 uppercase tracking-tighter italic">End of Pipeline</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
-</div>
+
+    <div class="hidden print-only max-w-4xl mx-auto p-12">
+        <h1 class="text-3xl font-black text-black mb-12">LLM Architecture V9: Fully Detailed Textbook (L1-L4)</h1>
+        <p class="text-black">This section is for printed textbook mode. For interactive view, see smartphone/PC browser.</p>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function togglePrintMode() {
+            const body = document.getElementById('body-bg');
+            const printBtn = document.getElementById('print-btn');
+            if (body.classList.contains('bg-slate-950')) {
+                body.classList.remove('bg-slate-950', 'text-slate-200');
+                body.classList.add('bg-white', 'text-black');
+                printBtn.classList.remove('bg-white/5', 'border-slate-800');
+                printBtn.classList.add('bg-black', 'text-white', 'border-black');
+                printBtn.innerHTML = `<i data-lucide="mouse-pointer-2" class="w-5 h-5"></i>`;
+            } else {
+                body.classList.add('bg-slate-950', 'text-slate-200');
+                body.classList.remove('bg-white', 'text-black');
+                printBtn.add('bg-white/5', 'border-slate-800');
+                printBtn.remove('bg-black', 'text-white', 'border-black');
+                printBtn.innerHTML = `<i data-lucide="printer" class="w-5 h-5"></i>`;
+            }
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
