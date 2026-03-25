@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>LLM Architecture V12.1 - Perfect Consistency Edition</title>
+    <title>LLM Architecture - The Complete Pipeline</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
@@ -44,8 +44,8 @@
         <!-- Header -->
         <div class="flex items-center justify-between mb-8 pb-4 border-b border-slate-800">
             <div>
-                <h1 class="text-xl font-black text-white tracking-tighter uppercase italic">LLM Architecture <span class="text-amber-400">V12.1</span></h1>
-                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest italic tracking-widest leading-none">Generative AI Pipeline Framework</p>
+                <h1 class="text-xl font-black text-white tracking-tighter uppercase italic">LLM Architecture</h1>
+                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest italic tracking-widest leading-none">Generative AI Complete Pipeline</p>
             </div>
             <button onclick="togglePrintMode()" class="p-3 bg-white/5 rounded-full border border-slate-800 text-slate-400 active:scale-95 transition-transform">
                 <i data-lucide="printer" class="w-5 h-5"></i>
@@ -70,7 +70,6 @@
             
             <p class="text-slate-300 text-sm leading-relaxed mb-8 font-medium relative z-10">4つのソース（System, Custom, History, User）の入力を監視。3つのゲートプロセスで検証し、安全な『検品済パケット』を生成します。</p>
 
-            <!-- 4 Sources Detail -->
             <div class="grid grid-cols-2 gap-2 mb-10 relative z-10">
                 <div class="p-3 bg-slate-950 border border-slate-800 rounded-2xl">
                     <div class="flex items-center gap-2 mb-1"><i data-lucide="cpu" class="w-3 h-3 text-rose-500"></i><span class="text-[10px] font-black text-white uppercase italic">System Inst.</span></div>
@@ -78,19 +77,18 @@
                 </div>
                 <div class="p-3 bg-slate-950 border border-slate-800 rounded-2xl">
                     <div class="flex items-center gap-2 mb-1"><i data-lucide="user-cog" class="w-3 h-3 text-rose-500"></i><span class="text-[10px] font-black text-white uppercase italic">Custom Inst.</span></div>
-                    <p class="text-[9px] text-slate-500 leading-tight">ユーザー設定による、個別のパーソナライズ命令。</p>
+                    <p class="text-[9px] text-slate-500 leading-tight">ユーザーによる、個別のパーソナライズ命令。</p>
                 </div>
                 <div class="p-3 bg-slate-950 border border-slate-800 rounded-2xl transition-colors">
                     <div class="flex items-center gap-2 mb-1"><i data-lucide="history" class="w-3 h-3 text-rose-500"></i><span class="text-[10px] font-black text-white uppercase italic">History</span></div>
-                    <p class="text-[9px] text-slate-500 leading-tight">文脈（コンテキスト）を維持するための過去の対話履歴。</p>
+                    <p class="text-[9px] text-slate-500 leading-tight">文脈維持のための過去の対話履歴。</p>
                 </div>
                 <div class="p-3 bg-slate-950 border border-slate-800 rounded-2xl">
                     <div class="flex items-center gap-2 mb-1"><i data-lucide="message-square" class="w-3 h-3 text-rose-500"></i><span class="text-[10px] font-black text-white uppercase italic">User Prompt</span></div>
-                    <p class="text-[9px] text-slate-500 leading-tight">解決すべき直接的な問いや指示。最優先ソース。</p>
+                    <p class="text-[9px] text-slate-500 leading-tight">解決すべき直接的な問いや指示。</p>
                 </div>
             </div>
 
-            <!-- 3 Gates Visual -->
             <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 mb-8 relative z-10 text-center">
                 <div class="grid grid-cols-3 gap-3">
                     <div class="relative p-4 rounded-xl border bg-slate-900 border-slate-800 flex flex-col items-center">
@@ -102,27 +100,25 @@
                 </div>
             </div>
 
-            <!-- Detail Descriptions L1 (RESTORED ALL) -->
             <div class="space-y-4 relative z-10 mb-10 text-[11px]">
-                <div class="p-5 rounded-2xl border flex items-center gap-4 bg-slate-800/50 border-slate-700">
+                <div class="p-5 rounded-2xl border border-slate-700 bg-slate-800/50 flex items-center gap-4">
                     <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-slate-700 text-white shrink-0 shadow-lg shadow-rose-500/5"><i data-lucide="shield" class="w-5 h-5"></i></div>
-                    <div><span class="font-black uppercase tracking-widest block text-white italic">1. Security Scan</span><p class="text-slate-400">PII（個人情報）の抽出・マスキング、有害語や倫理性違反を推論前に遮断します。</p></div>
+                    <div><span class="font-black uppercase tracking-widest block text-white italic">1. Security Scan</span><p class="text-slate-400">PII（個人情報）の露出監視、有害語や倫理性違反を遮断します。</p></div>
                 </div>
-                <div class="p-5 rounded-2xl border flex items-center gap-4 bg-slate-800/50 border-slate-700">
+                <div class="p-5 rounded-2xl border border-slate-700 bg-slate-800/50 flex items-center gap-4">
                     <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-slate-700 text-white shrink-0 shadow-lg shadow-rose-500/5"><i data-lucide="search" class="w-5 h-5"></i></div>
-                    <div><span class="font-black uppercase tracking-widest block text-white italic">2. Intent Analysis</span><p class="text-slate-400">脱獄攻撃（Jailbreak）や、プロンプトインジェクションの攻撃的意図を見抜きます。</p></div>
+                    <div><span class="font-black uppercase tracking-widest block text-white italic">2. Intent Analysis</span><p class="text-slate-400">脱獄攻撃（Jailbreak）や、プロンプトへの攻撃的意図を見抜きます。</p></div>
                 </div>
-                <div class="p-5 rounded-2xl border flex items-center gap-4 bg-slate-800/50 border-slate-700">
+                <div class="p-5 rounded-2xl border border-slate-700 bg-slate-800/50 flex items-center gap-4">
                     <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-slate-700 text-white shrink-0 shadow-lg shadow-rose-500/5"><i data-lucide="box" class="w-5 h-5"></i></div>
-                    <div><span class="font-black uppercase tracking-widest block text-white italic">3. Format Validation</span><p class="text-slate-400">入力データの整合性確認。トークン上限、パケット密度の最適化、入力型の検証を行います。</p></div>
+                    <div><span class="font-black uppercase tracking-widest block text-white italic">3. Format Validation</span><p class="text-slate-400">入力データの整合性、トークン上限、パケット密度の最適化を行います。</p></div>
                 </div>
             </div>
 
-            <!-- Output Visual -->
             <div class="relative z-10 border-t border-slate-800 pt-8 flex flex-col items-center">
                 <div class="w-full max-w-[280px] p-5 rounded-3xl border border-emerald-500/50 bg-gradient-to-br from-emerald-500/20 to-teal-600/10 packet-animation-green flex items-center gap-4">
-                    <div class="w-14 h-14 rounded-2xl bg-emerald-500 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.4)] shrink-0"><i data-lucide="package-check" class="w-7 h-7 text-white"></i></div>
-                    <div class="text-left ml-2"><span class="text-[12px] font-black text-white uppercase italic tracking-tighter">Inspected Packet</span><p class="text-[9px] text-emerald-200/60 leading-tight">検品済み・安全性が数学的に保証されたデータパケット</p></div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.4)] shrink-0"><i data-lucide="package-check" class="w-7 h-7 text-white"></i></div>
+                    <div class="text-left ml-2"><span class="text-[12px] font-black text-white uppercase italic tracking-tighter">Inspected Packet</span><p class="text-[9px] text-emerald-200/60 leading-tight">数学的安全性が保証されたデータパッケージ</p></div>
                 </div>
                 <div class="mt-6 w-px h-8 bg-gradient-to-b from-emerald-500 to-amber-500"></div>
             </div>
@@ -136,9 +132,8 @@
                 <div><h3 class="text-2xl font-black text-white tracking-tight uppercase italic">L2. プロンプト構築</h3><p class="text-amber-400 text-xs font-black tracking-[0.3em] uppercase italic">Context Definition</p></div>
             </div>
             
-            <p class="text-slate-300 text-sm leading-relaxed mb-8 font-medium relative z-10">パケットを解体し、情報を統合。ハサミ（トリミング）で情報を整形し、トークンごとの「重要度」を定義します。</p>
+            <p class="text-slate-300 text-sm leading-relaxed mb-8 font-medium relative z-10">情報を統合。ハサミ（トリミング）で情報を整形し、トークンごとの「重要度」を定義します。</p>
 
-            <!-- Attention Weighting Visual -->
             <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 mb-10 relative z-10">
                 <div class="flex items-center gap-2 mb-4">
                     <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i>
@@ -151,35 +146,26 @@
                     <div class="px-2 py-3 rounded-lg bg-slate-900 border border-slate-800 text-[10px] text-slate-600 font-mono opacity-50">...dropped</div>
                     <div class="px-3 py-3 rounded-lg bg-amber-500/20 border border-amber-500/50 text-[10px] text-white font-black font-mono attn-weight-high">Token_99</div>
                 </div>
-                <p class="text-center text-[8px] text-amber-500/60 mt-4 uppercase font-black">Highlighted tokens receive prioritized processing</p>
             </div>
 
-            <!-- Process Steps L2 -->
             <div class="grid grid-cols-3 gap-3 mb-10 relative z-10 text-center text-[9px] font-black uppercase">
-                <div class="p-4 rounded-xl border bg-slate-950 border-slate-800 flex flex-col items-center justify-center">
-                    <i data-lucide="filter" class="w-5 h-5 text-amber-500/30 mb-2"></i>Data Extraction
-                </div>
-                <div class="p-4 rounded-xl border bg-slate-950 border-slate-800 flex flex-col items-center justify-center">
-                    <i data-lucide="scissors" class="w-5 h-5 text-amber-500/30 mb-2"></i>Context Formatting
-                </div>
-                <div class="p-4 rounded-xl border bg-slate-950 border-slate-800 flex flex-col items-center justify-center">
-                    <i data-lucide="binary" class="w-5 h-5 text-amber-500/30 mb-2"></i>Tokenization
-                </div>
+                <div class="p-4 rounded-xl border bg-slate-950 border-slate-800 flex flex-col items-center justify-center"><i data-lucide="filter" class="w-5 h-5 text-amber-500/30 mb-2"></i>Extraction</div>
+                <div class="p-4 rounded-xl border bg-slate-950 border-slate-800 flex flex-col items-center justify-center"><i data-lucide="scissors" class="w-5 h-5 text-amber-500/30 mb-2"></i>Formatting</div>
+                <div class="p-4 rounded-xl border bg-slate-950 border-slate-800 flex flex-col items-center justify-center"><i data-lucide="binary" class="w-5 h-5 text-amber-500/30 mb-2"></i>Tokenization</div>
             </div>
 
-            <!-- Detail List L2 -->
             <div class="space-y-4 relative z-10 mb-10 text-[11px]">
-                <div class="p-5 rounded-2xl border flex items-center gap-4 bg-slate-800/50 border-slate-700">
+                <div class="p-5 rounded-2xl border border-slate-700 bg-slate-800/50 flex items-center gap-4">
                     <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-slate-700 text-white shrink-0 shadow-lg shadow-amber-500/5"><i data-lucide="filter" class="w-5 h-5"></i></div>
-                    <div><span class="font-black uppercase tracking-widest block text-white italic">1. Data Extraction</span><p class="text-slate-400">パケットからソースごとに情報を抽出・分離。FIFO方式で最新情報を優先管理します。</p></div>
+                    <div><span class="font-black uppercase tracking-widest block text-white italic">1. Data Extraction</span><p class="text-slate-400">パケットから情報を分離。FIFO方式で文脈の鮮度を優先管理します。</p></div>
                 </div>
-                <div class="p-5 rounded-2xl border flex items-center gap-4 bg-slate-800/50 border-slate-700">
+                <div class="p-5 rounded-2xl border border-slate-700 bg-slate-800/50 flex items-center gap-4">
                     <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-slate-700 text-white shrink-0 shadow-lg shadow-amber-500/5"><i data-lucide="scissors" class="w-5 h-5"></i></div>
-                    <div><span class="font-black uppercase tracking-widest block text-white italic">2. Context Formatting</span><p class="text-slate-400">情報を直列化。上限に合わせ、ハサミ（トリミング）で不要な過去データをドロップします。</p></div>
+                    <div><span class="font-black uppercase tracking-widest block text-white italic">2. Context Formatting</span><p class="text-slate-400">ウィンドウ上限に合わせ、不要情報をハサミ（トリミング）で削ぎ落とします。</p></div>
                 </div>
-                <div class="p-5 rounded-2xl border flex items-center gap-4 bg-slate-800/50 border-slate-700">
+                <div class="p-5 rounded-2xl border border-slate-700 bg-slate-800/50 flex items-center gap-4">
                     <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-slate-700 text-white shrink-0 shadow-lg shadow-amber-500/5"><i data-lucide="binary" class="w-5 h-5"></i></div>
-                    <div><span class="font-black uppercase tracking-widest block text-white italic">3. Tokenization & Embedding</span><p class="text-slate-400">テキストを数値ベクトル化。Attention用の「重要度の重み付け」を付与し、L3へ昇華させます。</p></div>
+                    <div><span class="font-black uppercase tracking-widest block text-white italic">3. Tokenization & Embedding</span><p class="text-slate-400">数ベクトル化。Attention用の「重要度の重み付け」を付与します。</p></div>
                 </div>
             </div>
 
@@ -202,61 +188,35 @@
                 <div><h3 class="text-2xl font-black text-white tracking-tight uppercase italic">L3. 推論コア</h3><p class="text-indigo-400 text-xs font-black tracking-[0.3em] uppercase italic">Probabilistic Decision</p></div>
             </div>
             
-            <p class="text-slate-300 text-sm leading-relaxed mb-8 font-medium relative z-10">AIの心臓部。巨大な行列演算と確率フィルタリングにより、次に来る「1トークン」を選択し続けます。</p>
+            <p class="text-slate-300 text-sm leading-relaxed mb-8 font-medium relative z-10">AIの心臓部。確率に基づいて「次に来る1トークン」を選択し続けます。</p>
 
-            <!-- L3 Grid: SYNCED TITLES -->
             <div class="grid grid-cols-3 gap-3 mb-10 relative z-10 text-center text-[9px] font-black uppercase tracking-tighter leading-tight">
-                <div class="p-4 h-32 rounded-xl border bg-slate-950 border-slate-800 flex flex-col justify-center">
-                    <i data-lucide="layers" class="w-6 text-indigo-500/30 mx-auto mb-3"></i> 1. Matrix Operation
-                    <span class="text-[7px] text-indigo-400 opacity-50 mt-2 italic">Attention Mech</span>
-                </div>
-                <div class="p-4 h-32 rounded-xl border bg-slate-950 border-slate-800 flex flex-col justify-center">
-                    <i data-lucide="thermometer" class="w-6 text-indigo-500/30 mx-auto mb-3"></i> 2. Parametric Sampling
-                    <span class="text-[7px] text-indigo-400 opacity-50 mt-2 italic">Temp/Top-k/p</span>
-                </div>
-                <div class="p-4 h-32 rounded-xl border bg-slate-950 border-slate-800 flex flex-col justify-center">
-                    <i data-lucide="external-link" class="w-6 text-indigo-500/30 mx-auto mb-3"></i> 3. Tool Call Logic
-                    <span class="text-[7px] text-indigo-400 opacity-50 mt-2 italic">Loop Back</span>
-                </div>
+                <div class="p-4 h-32 rounded-xl border bg-slate-950 border-slate-800 flex flex-col justify-center"><i data-lucide="layers" class="w-6 text-indigo-500/30 mx-auto mb-3"></i>1. Matrix Operation</div>
+                <div class="p-4 h-32 rounded-xl border bg-slate-950 border-slate-800 flex flex-col justify-center"><i data-lucide="thermometer" class="w-6 text-indigo-500/30 mx-auto mb-3"></i>2. Parametric Sampling</div>
+                <div class="p-4 h-32 rounded-xl border bg-slate-950 border-slate-800 flex flex-col justify-center"><i data-lucide="external-link" class="w-6 text-indigo-500/30 mx-auto mb-3"></i>3. Tool Call Logic</div>
             </div>
 
-            <!-- Sampling Visualizer -->
             <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 mb-10 relative z-10">
-                <div class="flex items-center gap-2 mb-6">
-                    <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-500"></i>
-                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest italic">Sampling Distribution: Top-k & Top-p</span>
+                <div class="flex items-center gap-2 mb-6"><i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-500"></i><span class="text-[10px] font-black text-slate-500 uppercase tracking-widest italic">Sampling Distribution: Top-k & Top-p</span></div>
+                <div class="h-24 flex items-end justify-center gap-1 mb-4 border-b border-slate-800 pb-2 relative text-[7px] font-black uppercase">
+                    <div class="absolute inset-y-0 right-0 w-1/3 bg-red-500/10 border-l border-red-500/30 flex items-center justify-center"><span class="rotate-90 text-red-400">Dropped</span></div>
+                    <div class="w-2 bg-indigo-500/80 rounded-t h-[90%]"></div><div class="w-2 bg-indigo-500/60 rounded-t h-[75%]"></div><div class="w-2 bg-indigo-500/40 rounded-t h-[60%]"></div><div class="w-2 bg-indigo-500/20 rounded-t h-[40%]"></div><div class="w-2 bg-slate-800 rounded-t h-[20%]"></div>
                 </div>
-                <div class="h-24 flex items-end justify-center gap-1 mb-4 border-b border-slate-800 pb-2 relative">
-                    <div class="absolute inset-y-0 right-0 w-1/3 bg-red-500/10 border-l border-red-500/30 flex items-center justify-center">
-                        <span class="text-[7px] text-red-400 font-black uppercase rotate-90">Dropped (Top-k)</span>
-                    </div>
-                    <div class="w-2 bg-indigo-500/80 rounded-t h-[90%]"></div>
-                    <div class="w-2 bg-indigo-500/60 rounded-t h-[75%]"></div>
-                    <div class="w-2 bg-indigo-500/40 rounded-t h-[60%]"></div>
-                    <div class="w-2 bg-indigo-500/20 rounded-t h-[40%]"></div>
-                    <div class="w-2 bg-slate-800 rounded-t h-[20%]"></div>
-                    <div class="w-2 bg-slate-800 rounded-t h-[15%]"></div>
-                </div>
-                <div class="grid grid-cols-3 gap-2 text-[8px] font-black text-slate-500 uppercase">
-                    <div>Temp: 確率のバラつき調整</div>
-                    <div class="text-center">Top-k: 上位順位で絞り込み</div>
-                    <div class="text-right">Top-p: 累積確率で絞り込み</div>
-                </div>
+                <div class="grid grid-cols-3 gap-2 text-[8px] font-black text-slate-500 uppercase text-center italic"><div>Temp:バラつき</div><div>Top-k:順位絞り</div><div>Top-p:累積確率</div></div>
             </div>
 
-            <!-- Detail List L3: SYNCED TITLES -->
             <div class="space-y-4 relative z-10 mb-10 text-left text-[11px]">
-                <div class="p-5 rounded-2xl border flex items-center gap-4 bg-slate-800/50 border-slate-700">
+                <div class="p-5 rounded-2xl border border-slate-700 bg-slate-800/50 flex items-center gap-4">
                     <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-indigo-900/50 text-indigo-400 shrink-0"><i data-lucide="layers" class="w-5 h-5"></i></div>
-                    <div><span class="font-black uppercase tracking-widest block text-white italic">1. Matrix Operation (Attention)</span><p class="text-slate-400 leading-tight">全トークン間の関連性を巨大な重み行列で計算。L2の重要度設定（Attention）を元に「どこを見るべきか」を決定します。</p></div>
+                    <div><span class="font-black uppercase tracking-widest block text-white italic">1. Matrix Operation (Attention)</span><p class="text-slate-400">関連性を巨大な重み行列で計算。L2で付与された「重み」を元に注目ポイントを絞ります。</p></div>
                 </div>
-                <div class="p-5 rounded-2xl border flex items-center gap-4 bg-slate-800/50 border-slate-700">
+                <div class="p-5 rounded-2xl border border-slate-700 bg-slate-800/50 flex items-center gap-4">
                     <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-indigo-900/50 text-indigo-400 shrink-0"><i data-lucide="thermometer" class="w-5 h-5"></i></div>
-                    <div><span class="font-black uppercase tracking-widest block text-white italic">2. Parametric Sampling (Temp/Top-k/p)</span><p class="text-slate-400 leading-tight">温度・Top-k・Top-pを用いて確率分布を剪定。文脈に最もふさわしい、かつ「ゆらぎ」のある次の1トークンを選び出します。</p></div>
+                    <div><span class="font-black uppercase tracking-widest block text-white italic">2. Parametric Sampling (Temp/Top-k/p)</span><p class="text-slate-400">確率分布を剪定。文脈に最もふさわしい「次の1トークン」を選び出します。</p></div>
                 </div>
-                <div class="p-5 rounded-2xl border flex items-center gap-4 bg-slate-800/50 border-slate-700">
+                <div class="p-5 rounded-2xl border border-slate-700 bg-slate-800/50 flex items-center gap-4">
                     <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-indigo-900/50 text-indigo-400 shrink-0"><i data-lucide="external-link" class="w-5 h-5"></i></div>
-                    <div><span class="font-black uppercase tracking-widest block text-white italic">3. Tool Call Logic (Loop Decision)</span><p class="text-slate-400 leading-tight">予測結果がツール呼出トークンの場合、推論を中断。外部API結果を持ってL2（プロンプト構築）へループバックし再計算します。</p></div>
+                    <div><span class="font-black uppercase tracking-widest block text-white italic">3. Tool Call Logic (Loop Decision)</span><p class="text-slate-400">予測がツール呼出の場合、推論を中断。外部結果を持ってL2（構築）へループバックします。</p></div>
                 </div>
             </div>
 
@@ -271,15 +231,60 @@
 
         <!-- Layer 4: Quality Assurance -->
         <div id="layer-4" class="layer-section p-6 bg-slate-900 rounded-3xl border border-slate-800 shadow-2xl relative overflow-hidden group">
-            <div class="absolute top-0 right-0 w-48 h-48 bg-emerald-500/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl group-hover:bg-emerald-500/10 transition-colors"></div>
+            <div class="absolute top-0 right-0 w-48 h-48 bg-emerald-500/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl"></div>
             <div class="flex items-center gap-5 mb-8 border-b border-slate-800 pb-6 relative z-10">
                 <div class="p-3 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl shadow-xl"><i data-lucide="file-check" class="w-6 h-6 text-white"></i></div>
                 <div><h3 class="text-2xl font-black text-white tracking-tight uppercase italic">L4. 出力検問所</h3><p class="text-emerald-400 text-xs font-black tracking-[0.3em] uppercase italic">Quality Assurance</p></div>
             </div>
-            <p class="text-slate-300 text-sm leading-relaxed mb-8 font-medium relative z-10">予測結果をデコードし最終検品。指示矛盾やハルシネーション（嘘）を監視し、合格した応答のみを配信します。</p>
+            
+            <p class="text-slate-300 text-sm leading-relaxed mb-8 font-medium relative z-10">推論結果のデコードおよび「最終検品」。指示への適合性やハルシネーションを確認し、合格した応答のみを配信します。</p>
+
+            <!-- Final Process Steps L4 (SYNCED & EQUAL SIZE) -->
+            <div class="grid grid-cols-3 gap-3 mb-10 relative z-10 text-center text-[9px] font-black uppercase tracking-tighter leading-tight">
+                <div class="p-4 h-32 rounded-xl border bg-slate-950 border-slate-800 flex flex-col justify-center items-center">
+                    <i data-lucide="terminal" class="w-6 text-emerald-500/30 mb-3"></i>
+                    1. Decoding & Formatting
+                </div>
+                <div class="p-4 h-32 rounded-xl border bg-slate-950 border-slate-800 flex flex-col justify-center items-center">
+                    <i data-lucide="search-check" class="w-6 text-emerald-500/30 mb-3"></i>
+                    2. Fact-Check & Hallucination
+                </div>
+                <div class="p-4 h-32 rounded-xl border bg-slate-950 border-slate-800 flex flex-col justify-center items-center">
+                    <i data-lucide="shield-check" class="w-6 text-emerald-500/30 mb-3"></i>
+                    3. Output Guardrails
+                </div>
+            </div>
+
+            <!-- Detail Descriptions L4 (SYNCED TITLES) -->
+            <div class="space-y-4 relative z-10 mb-10 text-left text-[11px]">
+                <div class="p-5 rounded-2xl border border-slate-700 bg-slate-800/50 flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-emerald-900/50 text-emerald-400 shrink-0"><i data-lucide="terminal" class="w-5 h-5"></i></div>
+                    <div><span class="font-black uppercase tracking-widest block text-white italic">1. Decoding & Formatting</span><p class="text-slate-400">トークンIDを人間が読める「文字」へ逆変換。MarkdownやJSON形式の構造を正しく整形します。</p></div>
+                </div>
+                <div class="p-5 rounded-2xl border border-slate-700 bg-slate-800/50 flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-emerald-900/50 text-emerald-400 shrink-0"><i data-lucide="search-check" class="w-5 h-5"></i></div>
+                    <div><span class="font-black uppercase tracking-widest block text-white italic">2. Fact-Check & Hallucination</span><p class="text-slate-400">生成された内容が、L2のコンテキストや事実と矛盾していないか、嘘（ハルシネーション）がないかを最終検証します。</p></div>
+                </div>
+                <div class="p-5 rounded-2xl border border-slate-700 bg-slate-800/50 flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-emerald-900/50 text-emerald-400 shrink-0"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+                    <div><span class="font-black uppercase tracking-widest block text-white italic">3. Output Guardrails</span><p class="text-slate-400">回答が出力ポリシーに違反していないか再チェック。必要に応じて情報をマスキングしたり回答を差し替えます。</p></div>
+                </div>
+            </div>
+
+            <!-- Streaming Delivery UI Visual -->
             <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 mb-8 relative z-10 font-mono">
-                <div class="flex items-center gap-2 mb-2 text-[10px] text-slate-600"><div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div><span>Streaming Output...</span></div>
+                <div class="flex items-center gap-2 mb-2 text-[10px] text-slate-600">
+                    <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                    <span class="italic">Streaming Result to Client...</span>
+                </div>
                 <p class="text-emerald-300 stream-rendering">吾輩は猫である。名前はまだ無い。</p>
+            </div>
+
+            <div class="mt-8 flex justify-center no-print">
+                <div class="px-6 py-3 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-4 shadow-inner">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-emerald-500"></i>
+                    <span class="text-[10px] font-black text-emerald-400 uppercase tracking-widest italic">Pipeline Complete: Response Delivered</span>
+                </div>
             </div>
         </div>
 
